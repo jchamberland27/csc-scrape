@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  csc-scrape:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: csc-scrape-service
+    restart: unless-stopped
+    environment:
+      - PYTHONUNBUFFERED=1
+    # Uncomment the following lines if you need to mount volumes for logs or data
+    # volumes:
+    #   - ./logs:/app/logs
+    #   - ./data:/app/data
+    
+    # Uncomment if you need to expose ports (not needed for cron-like service)
+    # ports:
+    #   - "8000:8000"
+    
+    # Resource limits to prevent container from consuming too much memory/CPU
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: '0.5'
+        reservations:
+          memory: 128M
+          cpus: '0.1'
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys; sys.exit(0)"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+networks:
+  default:
+    name: csc-scrape-network
